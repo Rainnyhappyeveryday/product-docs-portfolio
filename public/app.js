@@ -96,6 +96,16 @@ $('menu-trigger').addEventListener('click',()=>$('mobile-nav').classList.toggle(
 $('mobile-nav').addEventListener('click',e=>{if(e.target.closest('a'))$('mobile-nav').classList.remove('open')});
 const publishDialog=$('publish-dialog'),publishForm=$('publish-form'),publishMessage=$('publish-message');
 const siteApi='https://product-docs-archive-2026.cxpmcareers.chatgpt.site/api/products';
+function issueUrl(input){
+  const body='PORTFOLIO_PRODUCT_V1\n'+JSON.stringify(input);
+  return 'https://github.com/Rainnyhappyeveryday/product-docs-portfolio/issues/new?'+new URLSearchParams({title:'发布作品：'+input.title,body});
+}
+function showGitHubFallback(input){
+  publishMessage.textContent='保存服务无法连接。你可以通过 GitHub 提交此作品，提交后会自动加入网站。';
+  const button=document.createElement('button');button.type='button';button.textContent='在 GitHub 完成发布';
+  button.addEventListener('click',()=>window.open(issueUrl(input),'_blank','noopener'));
+  publishMessage.append(' ',button);
+}
 $('publish-category-list').innerHTML=categories.map(c=>'<label><input type="radio" name="categoryId" value="'+c.id+'" required><span>'+esc(c.name)+'</span></label>').join('');
 function openPublish(){publishDialog.showModal();publishMessage.textContent='';$('publish-key').value=sessionStorage.getItem('portfolio-publish-key')||''}
 $('close-publish').addEventListener('click',()=>publishDialog.close());
@@ -110,13 +120,16 @@ publishForm.addEventListener('submit',async e=>{
     const result=await response.json();if(!response.ok)throw new Error(result.error||'发布失败');
     sessionStorage.setItem('portfolio-publish-key',String(form.get('publishKey')));
     products.push(fromSaved(result.product));publishForm.reset();publishDialog.close();location.hash='#/category/'+result.product.categoryId;render();
-  }catch(error){if(error.message==='发布密钥不正确')sessionStorage.removeItem('portfolio-publish-key');publishMessage.textContent=error instanceof TypeError||error instanceof SyntaxError?'保存服务暂时无法连接，请稍后重试。':error.message||'发布失败，请重试。'}
+  }catch(error){if(error.message==='发布密钥不正确')sessionStorage.removeItem('portfolio-publish-key');if(error instanceof TypeError||error instanceof SyntaxError)showGitHubFallback(input);else publishMessage.textContent=error.message||'发布失败，请重试。'}
   finally{button.disabled=false;button.textContent='发布作品'}
 });
 async function loadSavedProducts(){
+  let loaded=false;
   for(const endpoint of [siteApi,'./live-products.json']){
-    try{const response=await fetch(endpoint,{cache:'no-store'});if(!response.ok)continue;const data=await response.json();for(const item of data.products||[])if(!products.some(p=>p.id===item.id))products.push(fromSaved(item));render();return}catch{}
+    try{const response=await fetch(endpoint,{cache:'no-store'});if(!response.ok)continue;const data=await response.json();for(const item of data.products||[])if(!products.some(p=>p.id===item.id))products.push(fromSaved(item));loaded=true;break}catch{}
   }
+  try{const response=await fetch('./github-products.json',{cache:'no-store'});if(response.ok){const data=await response.json();for(const item of data.products||[])if(!products.some(p=>p.id===item.id))products.push(fromSaved(item));loaded=true}}catch{}
+  if(loaded)render();
 }
 window.addEventListener('hashchange',render);
 render();

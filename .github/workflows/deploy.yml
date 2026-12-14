@@ -5,10 +5,12 @@ on:
     branches: [main]
   schedule:
     - cron: '17,47 * * * *'
+  issues:
+    types: [opened]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -18,12 +20,29 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name != 'issues' || github.event.issue.user.login == 'Rainnyhappyeveryday'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Import GitHub submission
+        if: github.event_name == 'issues'
+        run: node scripts/import-issue.mjs
+      - name: Save GitHub submission
+        if: github.event_name == 'issues'
+        shell: bash
+        run: |
+          if ! git diff --quiet -- public/github-products.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add public/github-products.json
+            git commit -m "Publish work from issue #${{ github.event.issue.number }}"
+            git push origin HEAD:main
+          fi
       - name: Refresh published products
         shell: bash
         run: |
