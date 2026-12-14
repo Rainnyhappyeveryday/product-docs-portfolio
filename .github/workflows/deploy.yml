@@ -1,0 +1,39 @@
+name: Publish portfolio mirror
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh published products
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 25 \
+            'https://product-docs-archive-2026.cxpmcareers.chatgpt.site/api/products' \
+            -o public/live-products.json
+          jq -e '.products | type == "array"' public/live-products.json >/dev/null
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
