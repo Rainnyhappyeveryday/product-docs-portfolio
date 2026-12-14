@@ -33,7 +33,7 @@
       <label>需求描述 <small>选填，用于生成更贴合主题的封面</small><textarea name="description" maxlength="500" rows="3" placeholder="简述产品解决的问题或主要功能"></textarea></label>
       <label>Demo 地址 <small>选填</small><input name="demoUrl" type="url" placeholder="https://"></label>
       <label>需求笔记地址 <small>选填</small><input name="notesUrl" type="url" placeholder="https://"></label>
-      <label>发布密钥 <em>必填，仅站点所有者持有</em><input name="publishKey" type="password" required autocomplete="off" placeholder="输入你的发布密钥"></label>
+      <label>发布密钥 <em>必填，仅站点所有者持有</em><input id="publish-key" name="publishKey" type="password" required autocomplete="off" placeholder="输入你的发布密钥"></label>
       <p class="publish-hint">发布后，作品会出现在所选分类下，并自动生成标题封面及上传时间。</p>
       <button type="submit" class="publish-primary" id="publish-submit">发布作品</button>
     </div>
@@ -45,6 +45,6 @@
   <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.7"></circle><path d="m15.5 15.5 5.2 5.2"></path></svg><input id="global-search" type="search" placeholder="搜索产品、文档或关键词" autocomplete="off" aria-label="搜索产品和文档"></label>
   <div id="search-results"></div>
 </dialog>
-<script src="./data.js?v=10"></script><script src="./covers.js?v=10"></script><script src="./app.js?v=10"></script>
+<script src="./data.js?v=10"></script><script src="./covers.js?v=10"></script><script src="./app.js?v=11"></script>
 </body>
 </html>

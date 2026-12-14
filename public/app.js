@@ -97,7 +97,7 @@ $('mobile-nav').addEventListener('click',e=>{if(e.target.closest('a'))$('mobile-
 const publishDialog=$('publish-dialog'),publishForm=$('publish-form'),publishMessage=$('publish-message');
 const siteApi='https://product-docs-archive-2026.cxpmcareers.chatgpt.site/api/products';
 $('publish-category-list').innerHTML=categories.map(c=>'<label><input type="radio" name="categoryId" value="'+c.id+'" required><span>'+esc(c.name)+'</span></label>').join('');
-function openPublish(){publishDialog.showModal();publishMessage.textContent=''}
+function openPublish(){publishDialog.showModal();publishMessage.textContent='';$('publish-key').value=sessionStorage.getItem('portfolio-publish-key')||''}
 $('close-publish').addEventListener('click',()=>publishDialog.close());
 publishForm.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -108,8 +108,9 @@ publishForm.addEventListener('submit',async e=>{
   try{
     const response=await fetch(siteApi,{method:'POST',headers:{'content-type':'application/json','x-publish-key':String(form.get('publishKey')||'')},body:JSON.stringify(input)});
     const result=await response.json();if(!response.ok)throw new Error(result.error||'发布失败');
+    sessionStorage.setItem('portfolio-publish-key',String(form.get('publishKey')));
     products.push(fromSaved(result.product));publishForm.reset();publishDialog.close();location.hash='#/category/'+result.product.categoryId;render();
-  }catch(error){publishMessage.textContent=error instanceof TypeError?'保存服务暂时无法连接，请稍后重试。':error.message||'发布失败，请重试。'}
+  }catch(error){if(error.message==='发布密钥不正确')sessionStorage.removeItem('portfolio-publish-key');publishMessage.textContent=error instanceof TypeError||error instanceof SyntaxError?'保存服务暂时无法连接，请稍后重试。':error.message||'发布失败，请重试。'}
   finally{button.disabled=false;button.textContent='发布作品'}
 });
 async function loadSavedProducts(){
