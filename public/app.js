@@ -18,7 +18,7 @@ const count=products.filter(p=>p.category===cat.productCategory).length;
 return '<a class="folder" data-color="'+cat.color+'" href="#/category/'+cat.id+'" aria-label="查看'+esc(cat.name)+'分类下的全部作品"><span class="folder-number">0'+(index+1)+'</span><span class="photo-stack" aria-hidden="true"><span class="paper first">'+cover(cat.cover)+'</span><span class="paper second sheet"><b>PRODUCT<br>NOTES</b><i></i><i></i><i></i><span class="sheet-stamp"></span></span><span class="paper third poster"><span>'+esc(cat.en)+'</span><strong>'+esc(cat.en.slice(0,4))+'</strong><em>SELECTED WORKS</em></span></span><span class="folder-name">'+esc(cat.name)+'</span><span class="folder-count">'+(count?count+' 件作品':'待归档')+'</span></a>';
 }
 function home(){
-return '<div class="home"><div class="home-whitespace"><button class="home-upload" id="open-publish" type="button"><span>＋</span> 前往主站发布作品</button><div class="home-lede"><strong>一个持续生长的产品作品馆。</strong>从分类进入，浏览产品与完整文档。<br>新的项目与笔记会继续收录在这里。</div><div class="home-aside">HOVER TO EXPLORE / CLICK TO OPEN</div></div><section class="folder-board" id="categories" aria-label="产品作品分类">'+categories.map(folderCard).join('')+'</section></div>';
+return '<div class="home"><div class="home-whitespace"><button class="home-upload" id="open-publish" type="button"><span>＋</span> 发布新作品</button><div class="home-lede"><strong>一个持续生长的产品作品馆。</strong>从分类进入，浏览产品与完整文档。<br>新的项目与笔记会继续收录在这里。</div><div class="home-aside">HOVER TO EXPLORE / CLICK TO OPEN</div></div><section class="folder-board" id="categories" aria-label="产品作品分类">'+categories.map(folderCard).join('')+'</section></div>';
 }
 function breadcrumb(parts){return '<nav class="breadcrumb" aria-label="当前位置"><a href="#/">首页</a>'+parts.map(x=>' <span>/</span> '+(x.href?'<a href="'+x.href+'">'+esc(x.text)+'</a>':'<span>'+esc(x.text)+'</span>')).join('')+'</nav>'}
 function categoryPage(cat){
@@ -95,17 +95,9 @@ $('search-results').addEventListener('click',e=>{if(e.target.closest('a'))$('sea
 $('menu-trigger').addEventListener('click',()=>$('mobile-nav').classList.toggle('open'));
 $('mobile-nav').addEventListener('click',e=>{if(e.target.closest('a'))$('mobile-nav').classList.remove('open')});
 const publishDialog=$('publish-dialog'),publishForm=$('publish-form'),publishMessage=$('publish-message');
+const siteApi='https://product-docs-archive-2026.cxpmcareers.chatgpt.site/api/products';
 $('publish-category-list').innerHTML=categories.map(c=>'<label><input type="radio" name="categoryId" value="'+c.id+'" required><span>'+esc(c.name)+'</span></label>').join('');
-async function openPublish(){
-  location.href='https://product-docs-archive-2026.cxpmcareers.chatgpt.site/?publish=1';
-  return;
-  let me;
-  try{const response=await fetch('/api/me',{cache:'no-store'});me=await response.json()}catch{me=null}
-  if(!me){publishDialog.showModal();publishMessage.textContent='暂时无法验证发布权限，请稍后重试。';return}
-  if(!me.signedIn){location.href='/signin-with-chatgpt?return_to='+encodeURIComponent('/?publish=1');return}
-  publishDialog.showModal();publishMessage.textContent='';
-  if(!me.canPublish)publishMessage.textContent='仅站点所有者可以发布作品。';
-}
+function openPublish(){publishDialog.showModal();publishMessage.textContent=''}
 $('close-publish').addEventListener('click',()=>publishDialog.close());
 publishForm.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -114,14 +106,16 @@ publishForm.addEventListener('submit',async e=>{
   const input={title:form.get('title'),description:form.get('description'),demoUrl:form.get('demoUrl'),notesUrl:form.get('notesUrl'),categoryId:form.get('categoryId')};
   button.disabled=true;button.textContent='正在发布…';publishMessage.textContent='';
   try{
-    const response=await fetch('/api/products',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(input)});
+    const response=await fetch(siteApi,{method:'POST',headers:{'content-type':'application/json','x-publish-key':String(form.get('publishKey')||'')},body:JSON.stringify(input)});
     const result=await response.json();if(!response.ok)throw new Error(result.error||'发布失败');
     products.push(fromSaved(result.product));publishForm.reset();publishDialog.close();location.hash='#/category/'+result.product.categoryId;render();
-  }catch(error){publishMessage.textContent=error.message||'发布失败，请重试。'}
+  }catch(error){publishMessage.textContent=error instanceof TypeError?'保存服务暂时无法连接，请稍后重试。':error.message||'发布失败，请重试。'}
   finally{button.disabled=false;button.textContent='发布作品'}
 });
 async function loadSavedProducts(){
-  try{const response=await fetch('./live-products.json',{cache:'no-store'});if(!response.ok)return;const data=await response.json();for(const item of data.products||[])if(!products.some(p=>p.id===item.id))products.push(fromSaved(item));render()}catch{}
+  for(const endpoint of [siteApi,'./live-products.json']){
+    try{const response=await fetch(endpoint,{cache:'no-store'});if(!response.ok)continue;const data=await response.json();for(const item of data.products||[])if(!products.some(p=>p.id===item.id))products.push(fromSaved(item));render();return}catch{}
+  }
 }
 window.addEventListener('hashchange',render);
 render();
