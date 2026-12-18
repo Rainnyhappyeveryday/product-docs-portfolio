@@ -10,3 +10,4 @@
 .wordmark .brand-second{color:#c65031;font-size:.78em;margin-top:7px;letter-spacing:-.035em}
 @media(max-width:900px){.wordmark{font-size:35px}.header-nav{gap:35px}}
 @media(max-width:650px){.wordmark{font-size:31px}.wordmark .brand-second{margin-top:6px}}
+.report-cover-image{display:block;width:100%;height:100%;object-fit:cover}
