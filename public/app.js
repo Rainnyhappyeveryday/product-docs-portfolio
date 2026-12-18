@@ -10,7 +10,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const getProduct=id=>products.find(p=>p.id===id);
 const getCategory=p=>categories.find(c=>c.productCategory===p.category);
 const displayTime=value=>value?new Date(value).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'';
-const artwork=p=>p.coverImage?'<img class="report-cover-image" src="'+esc(p.coverImage)+'" alt="'+esc(p.name)+'封面">':p.generatedCover?'<img class="generated-cover" src="'+esc(p.generatedCover)+'" alt="'+esc(p.name)+'的标题封面">':cover(p.cover);
+const artwork=p=>p.category==='汇报'&&p.coverImage?'<span class="report-art"><img class="report-cover-image" src="'+esc(p.coverImage)+'" alt=""><strong class="report-art-title">'+esc(p.name)+'</strong></span>':p.coverImage?'<img class="report-cover-image" src="'+esc(p.coverImage)+'" alt="'+esc(p.name)+'封面">':p.generatedCover?'<img class="generated-cover" src="'+esc(p.generatedCover)+'" alt="'+esc(p.name)+'的标题封面">':cover(p.cover);
 const fromSaved=p=>({id:p.id,name:p.title,subtitle:p.description||'新发布的产品作品',category:categories.find(c=>c.id===p.categoryId)?.productCategory||'',status:'个人作品',description:p.description||'查看这个作品的 Demo 与需求笔记。',generatedCover:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(p.coverSvg),demoUrl:p.demoUrl,notesUrl:p.notesUrl,createdAt:p.createdAt});
 const footer=()=>'<footer class="site-footer"><strong>Rainny: Works in Progress</strong><span>记录产品思考，持续更新。</span><span>© 2026</span></footer>';
 function folderCard(cat,index){
