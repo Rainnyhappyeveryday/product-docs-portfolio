@@ -25,7 +25,7 @@ const themes = {
   fanya: ['#b8c8c9', '#173b55', 'FANYA CLASSROOM'],
   temporary: ['#e2e9df', '#20483d', 'SIDE PROJECTS'],
   me: ['#afb8b7', '#1e3d47', 'ME'],
-  pending: ['#f3c42d', '#4b331c', 'TO BE SORTED']
+  pending: ['#f3c42d', '#4b331c', 'REPORTS']
 };
 const xml = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]));
 const [background, ink, label] = themes[categoryId];

@@ -5,7 +5,7 @@ const categories=[
 {id:'fanya',name:'泛雅课堂',en:'FANYA CLASSROOM',description:'记录泛雅课堂的功能设计、交互方案与需求笔记。',color:'purple',productCategory:'泛雅课堂',cover:'recording'},
 {id:'temporary',name:'临时项目',en:'SIDE PROJECTS',description:'放置阶段性探索和短期项目的完整作品资料。',color:'blue',productCategory:'临时项目',cover:'studio'},
 {id:'me',name:'ME',en:'ME',description:'收录 ME 相关的产品项目与思考。',color:'mint',productCategory:'ME',cover:'insight'},
-{id:'pending',name:'待定',en:'TO BE SORTED',description:'暂时放置尚未确定归属的项目，方便之后继续整理。',color:'purple',productCategory:'待定',cover:'flow'}];
+{id:'pending',name:'汇报',en:'REPORTS',description:'收录重要汇报笔记、方案展示与阶段复盘。',color:'purple',productCategory:'汇报',cover:'flow'}];
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[x]));
 const getProduct=id=>products.find(p=>p.id===id);
 const getCategory=p=>categories.find(c=>c.productCategory===p.category);
